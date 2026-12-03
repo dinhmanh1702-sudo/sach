@@ -1,9 +1,8 @@
 const DEFAULT_BOOK = {
-  pdfUrl: 'assets/sach.pdf',
-  title: 'Cẩm Nang Phụ Huynh',
-  description: 'Đồng hành cùng hành trình học CK của con'
+  pdfUrl: 'assets/Sachlop11.pdf',
+  title: 'Sách Lớp 11',
+  description: 'SGK Tiếng Anh 11 - Chương trình mới'
 };
-
 if (window.pdfjsLib) {
   pdfjsLib.GlobalWorkerOptions.workerSrc =
     'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
