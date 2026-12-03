@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cẩm Nang Phụ Huynh - Flipbook</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://unpkg.com/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+
+  <!-- Hộp tiêu đề góc trên bên trái -->
+  <header class="info-box">
+    <h1 id="bookTitle">Cẩm Nang Phụ Huynh</h1>
+    <p id="bookDesc">Đồng hành cùng hành trình học CK của con</p>
+  </header>
+
+  <!-- Thanh công cụ góc trên bên phải -->
+  <nav class="toolbar-top-right">
+    <!-- Nút tải file PDF từ máy tính -->
+    <input type="file" id="pdfInput" accept="application/pdf" hidden />
+    <button class="upload-btn" id="btnUpload" title="Chọn file PDF từ máy tính">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="17 8 12 3 7 8"/>
+        <line x1="12" y1="3" x2="12" y2="15"/>
+      </svg>
+      Tải PDF lên
+    </button>
+
+    <div class="icon-group">
+      <!-- Xem lưới tất cả các trang -->
+      <button class="tool-btn" id="btnGrid" title="Xem tất cả các trang">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+          <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+        </svg>
+      </button>
+
+      <!-- Lưu / Đánh dấu trang hiện tại -->
+      <button class="tool-btn" id="btnBookmarkPage" title="Lưu trang này vào danh sách đánh dấu">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+        </svg>
+      </button>
+
+      <!-- Phóng to -->
+      <button class="tool-btn" id="btnZoomIn" title="Phóng to (hoặc Ctrl + Lăn chuột)">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          <line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/>
+        </svg>
+      </button>
+
+      <!-- Thu nhỏ -->
+      <button class="tool-btn" id="btnZoomOut" title="Thu nhỏ / Đặt lại kích thước">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          <line x1="8" y1="11" x2="14" y2="11"/>
+        </svg>
+      </button>
+
+      <!-- Toàn màn hình -->
+      <button class="tool-btn" id="btnFullscreen" title="Toàn màn hình">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+        </svg>
+      </button>
+
+      <!-- Âm thanh lật giấy -->
+      <button class="tool-btn active" id="btnSound" title="Bật / Tắt tiếng lật giấy">
+        <svg id="iconSoundOn" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/>
+        </svg>
+        <svg id="iconSoundOff" style="display:none" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
+        </svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Sân khấu chính chứa cuốn sách -->
+  <main class="stage-viewport" id="stageViewport">
+    <div class="stage-wrapper" id="stageWrapper">
+      <div id="flipbook" class="book-container"></div>
+    </div>
+  </main>
+
+  <!-- Tab Mục lục & Trang đã lưu bên cạnh phải -->
+  <div class="bookmark-tab" id="bookmarkTab">Mục Lục</div>
+
+  <aside class="toc-drawer" id="tocDrawer">
+    <div class="toc-drawer-header">
+      <strong>Mục Lục & Trang Đã Lưu</strong>
+      <button class="tool-btn" id="closeToc">✕</button>
+    </div>
+    <div class="saved-section">
+      <div class="section-label">📌 Trang bạn đã lưu</div>
+      <div id="savedPagesList" class="saved-list"></div>
+    </div>
+    <div class="section-label" style="margin-top: 12px;">📖 Danh sách trang</div>
+    <div class="toc-drawer-items" id="tocDrawerItems"></div>
+  </aside>
+
+  <!-- Modal xem lưới tất cả các trang -->
+  <section class="grid-modal" id="gridModal">
+    <div class="grid-header">
+      <h3>Tất cả các trang</h3>
+      <button class="tool-btn" id="closeGrid">✕</button>
+    </div>
+    <div class="grid-content" id="gridContent"></div>
+  </section>
+
+  <!-- Thanh điều hướng cạnh dưới -->
+  <footer class="bottom-nav">
+    <button class="nav-arrow" id="prevBtn" title="Trang trước">❮</button>
+    <span id="pageIndicator">1 / 1</span>
+    <button class="nav-arrow" id="nextBtn" title="Trang sau">❯</button>
+    <span class="zoom-badge" id="zoomBadge">100%</span>
+  </footer>
+
+  <!-- Thông báo nhỏ (Toast) khi lưu trang -->
+  <div class="toast-msg" id="toastMsg"></div>
+
+  <!-- Màn hình loading -->
+  <div class="loader-overlay" id="loaderOverlay">
+    <div class="spinner"></div>
+    <p id="loaderText">Đang tải sách...</p>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
